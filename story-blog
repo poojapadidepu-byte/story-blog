@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Blog with Login & Story Inbox</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f9f9f9;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    header {
+      background: #222;
+      color: white;
+      padding: 1rem 0;
+      text-align: center;
+    }
+
+    header h1 {
+      margin-bottom: 0.5rem;
+    }
+
+    header nav a {
+      color: #ddd;
+      margin: 0 10px;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    header nav a:hover {
+      color: white;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1000px;
+      margin: 2rem auto;
+    }
+
+    /* Login Page */
+    #loginPage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #0077cc, #004a99);
+    }
+
+    .login-box {
+      background: white;
+      padding: 2rem 3rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 90%;
+      max-width: 400px;
+    }
+
+    .login-box h2 {
+      margin-bottom: 1rem;
+      color: #333;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 0.8rem;
+      margin: 0.5rem 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+
+    .login-box button {
+      width: 100%;
+      padding: 0.8rem;
+      margin-top: 1rem;
+      background: #0077cc;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .login-box button:hover {
+      background: #005fa3;
+    }
+
+    /* Blog Page */
+    #blogPage {
+      display: none;
+    }
+
+    .user-info {
+      background: #f0f0f0;
+      padding: 1rem;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .user-info h3 {
+      margin-bottom: 0.3rem;
+      color: #222;
+    }
+
+    .user-info p {
+      color: #555;
+      font-size: 0.95rem;
+    }
+
+    /* Story Inbox */
+    .story-box {
+      background: white;
+      border-radius: 10px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      margin-bottom: 2rem;
+    }
+
+    .story-box h2 {
+      margin-bottom: 0.8rem;
+      color: #222;
+    }
+
+    .story-box textarea {
+      width: 100%;
+      height: 120px;
+      padding: 0.8rem;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      resize: vertical;
+      font-size: 1rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .story-box button {
+      background: #0077cc;
+      color: white;
+      border: none;
+      padding: 0.7rem 1.2rem;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .story-box button:hover {
+      background: #005fa3;
+    }
+
+    .posted-stories {
+      margin-top: 1.5rem;
+    }
+
+    .story {
+      background: #fafafa;
+      padding: 1rem;
+      border-left: 4px solid #0077cc;
+      margin-bottom: 1rem;
+      border-radius: 5px;
+    }
+
+    .story h4 {
+      color: #0077cc;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Blog Cards */
+    .blog-posts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .post-card {
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease;
+      cursor: pointer;
+    }
+
+    .post-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .post-card img {
+      width: 100%;
+      height: auto;
+    }
+
+    .post-card h2 {
+      margin: 1rem;
+      font-size: 1.4rem;
+    }
+
+    .post-card a {
+      text-decoration: none;
+      color: #333;
+    }
+
+    .post-card a:hover {
+      color: #0077cc;
+    }
+
+    .date {
+      font-size: 0.9rem;
+      color: #777;
+      margin: 0 1rem;
+    }
+
+    .excerpt {
+      margin: 1rem;
+      color: #555;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem 0;
+      background: #222;
+      color: white;
+      margin-top: 2rem;
+    }
+
+    /* Blog Modal */
+    #blogModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    #blogModal .modal-content {
+      background: #fff;
+      width: 90%;
+      max-width: 700px;
+      padding: 2rem;
+      border-radius: 8px;
+      overflow-y: auto;
+      max-height: 90vh;
+    }
+
+    #blogModal img {
+      width: 100%;
+      border-radius: 5px;
+      margin: 1rem 0;
+    }
+
+    #closeModal {
+      background: #0077cc;
+      color: white;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+
+    #closeModal:hover {
+      background: #005fa3;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN PAGE -->
+  <section id="loginPage">
+    <div class="login-box">
+      <h2>Login to My Blog</h2>
+      <input type="text" id="name" placeholder="Full Name" />
+      <input type="email" id="email" placeholder="Email Address" />
+      <input type="password" id="password" placeholder="Password" />
+      <button onclick="login()">Login</button>
+      <p id="loginError" style="color:red; margin-top:10px; display:none;">Please enter valid details!</p>
+    </div>
+  </section>
+
+  <!-- BLOG PAGE -->
+  <section id="blogPage">
+    <header>
+      <h1>My Blog</h1>
+      <nav>
+        <a href="#" onclick="logout()">Logout</a>
+      </nav>
+    </header>
+
+    <div class="user-info">
+      <h3 id="displayName">Welcome, User!</h3>
+      <p id="displayEmail"></p>
+    </div>
+
+    <main class="container">
+      <!-- Story Inbox -->
+      <div class="story-box">
+        <h2>✍️ Write Your Story</h2>
+        <textarea id="storyInput" placeholder="Write something about your life, thoughts, or experiences..."></textarea>
+        <button onclick="postStory()">Post Story</button>
+
+        <div class="posted-stories" id="storiesContainer">
+          <h3 style="margin-top:1rem;">📰 Your Stories</h3>
+        </div>
+      </div>
+
+      <!-- Blog Section -->
+      <section class="blog-posts">
+        <article class="post-card" onclick="openPost('post1')">
+          <img src="https://picsum.photos/600/300" alt="Blog image">
+          <h2>How to Start a Blog in 2025</h2>
+          <p class="date">November 3, 2025</p>
+          <p class="excerpt">Learn how to start your own blog from scratch using simple tools and creative ideas...</p>
+        </article>
+
+        <article class="post-card" onclick="openPost('post2')">
+          <img src="https://picsum.photos/600/301" alt="Blog image">
+          <h2>10 CSS Tricks You Should Know</h2>
+          <p class="date">October 27, 2025</p>
+          <p class="excerpt">Discover 10 powerful CSS techniques that will make your web pages stand out...</p>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <p>© 2025 My Blog. All rights reserved.</p>
+    </footer>
+  </section>
+
+  <!-- BLOG MODAL -->
+  <div id="blogModal">
+    <div class="modal-content" id="modalContent"></div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('blogModal');
+    const modalContent = document.getElementById('modalContent');
+
+    // Login
+    function login() {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const error = document.getElementById('loginError');
+
+      if (name && email.includes('@') && password.length >= 3) {
+        document.getElementById('loginPage').style.display = "none";
+        document.getElementById('blogPage').style.display = "block";
+        document.getElementById('displayName').innerText = `Welcome, ${name}!`;
+        document.getElementById('displayEmail').innerText = email;
+        localStorage.setItem('user', JSON.stringify({ name, email }));
+      } else {
+        error.style.display = "block";
+      }
+    }
+
+    function logout() {
+      document.getElementById('blogPage').style.display = "none";
+      document.getElementById('loginPage').style.display = "flex";
+      document.getElementById('name').value = "";
+      document.getElementById('email').value = "";
+      document.getElementById('password').value = "";
+      document.getElementById('loginError').style.display = "none";
+      localStorage.removeItem('user');
+    }
+
+    // Post Story
+    function postStory() {
+      const text = document.getElementById('storyInput').value.trim();
+      const user = JSON.parse(localStorage.getItem('user')) || { name: "Anonymous" };
+      const container = document.getElementById('storiesContainer');
+
+      if (text) {
+        const div = document.createElement('div');
+        div.className = "story";
+        div.innerHTML = `<h4>${user.name} wrote:</h4><p>${text}</p>`;
+        container.appendChild(div);
+        document.getElementById('storyInput').value = "";
+      }
+    }
+
+    // Blog Modal
+    function openPost(postId) {
+      const posts = {
+        post1: {
+          title: "How to Start a Blog in 2025",
+          date: "November 3, 2025",
+          img: "https://picsum.photos/800/400",
+          content: `
+            <p>Starting a blog has never been easier. Choose your niche, design your site, and share your ideas with the world.</p>
+          `
+        },
+        post2: {
+          title: "10 CSS Tricks You Should Know",
+          date: "October 27, 2025",
+          img: "https://picsum.photos/800/401",
+          content: `
+            <p>Here are 10 modern CSS tricks that will take your web designs to the next level!</p>
+          `
+        }
+      };
+
+      const post = posts[postId];
+      modalContent.innerHTML = `
+        <h2>${post.title}</h2>
+        <p class="date">${post.date}</p>
+        <img src="${post.img}" alt="Blog image">
+        ${post.content}
+        <button id="closeModal" onclick="modal.style.display='none'">Close</button>
+      `;
+      modal.style.display = "flex";
+    }
+
+    window.onclick = function(event) {
+      if (event.target === modal) {
+        modal.style.display = "none";
+      }
+    };
+  </script>
+</body>
+</html>
